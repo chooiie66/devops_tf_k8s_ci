@@ -3,6 +3,8 @@
 ```
 - 소스 변경 > push/PR >  Github Actions 작동
 - 이미지 생성 => 인증(OIDC) => AWS ECR
+    - 어디서 작동? Github Actions 에서 제공하는 서버에서 작동 ( pem 등록등 절차 필요했음)
+    - pem(EC2용) 없이 대체로 처리 -> iam 액세스 키 대응 할 수 있는데 git 관리 x -> OIDC 사용
 ---
 - 테라폼을 통해 인프라 구성 완료되어야 함
 ```
@@ -121,3 +123,16 @@
         \---windows
                 setup-windows-eks.ps1
 ```
+
+# 세팅
+## OIDC 처리 (AWS 인증 절차 변경)
+- 절차
+    - 기존 : IAM access key or pem 활용
+    - 변경 : `OIDC`
+        - OpenID Connect
+        - OAuth 2.0을 기반으로 만든 사용자 인증(Authentication) 프로토콜
+        - workflow
+            - Github Action에서 ECR에 Push 할때, 단기적 AWS 자격인증 발급 받아서 로그인 수행 ( 만료시간 존재 )
+        - 정리
+            - 로컬 PC(개발 PC) : IAM access key 사용
+            - Github Action : OIDC 사용 
