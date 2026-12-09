@@ -47,7 +47,7 @@ resource "aws_iam_openid_connect_provider" "github_actions" {
   # 변수 = 조건 ? 참일때 값 : 거짓일때 값
   # 파이썬 : 변수 = (참일때 값) if 조건 else (거짓일때 값)
   count = var.enable_github_actions_ci && var.create_github_oidc_provider ? 1:0
-  url = "https://token.actions.githubsuercontent.com"            #발급처 주소 
+  url = "https://token.actions.githubusercontent.com"            #발급처 주소 
   client_id_list = ["sts.amazonaws.com"]
   tags={
     Name = "${local.cluster_name}github-actions-oidc"

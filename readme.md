@@ -196,7 +196,7 @@ gh api repos/chooiie66/devops_tf_k8s_ci --jq "{owner_id: .owner.id, repository_i
 # -> 02-image-build-pusy.bat        # 도커 이미지 생성 -> ecr 푸시
 # -> 03-secret-sync.bat             # 비번, 보안, secret 관리자 세팅 
 # -> 04-k8s-deploy.bat              # 쿠버네티스 구성 -> CD 저장소에 위치
-./project.bat deploy
+project.bat deploy
 
 chmod +x ./project.sh deploy
 ./project.sh deploy

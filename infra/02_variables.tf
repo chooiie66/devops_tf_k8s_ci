@@ -12,7 +12,7 @@ variable "environment" {
   type        = string
 }
 variable "project_name" {
-  default     = "ai-cp2-15-eks-auto"
+  default     = "ai-cp2-07-eks-auto"
   description = "리소스에 적용한 프로젝트명"
   type        = string
 }
@@ -26,7 +26,7 @@ variable "vpc_cidr" {
   type        = string
 }
 variable "availability_zones" {
-  default     = ["ap-northeast-2a", "ap-northeast-2c"]
+  default     = ["ap-southeast-2a", "ap-southeast-2c"]
   description = "Multi AZ 구성에 사용할 가용 영역 2개"
   type        = list(string)
 }
