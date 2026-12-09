@@ -96,3 +96,15 @@ variable "github_ci_repository_id"{
   description = "Github Repo Number ID"
   type = string
 }
+variable "github_owner"{
+  description = "Github Repo Number ID"
+  type = string
+}
+variable "github_ci_repository"{
+  description = "Github Repo Number ID"
+  type = string
+}
+variable "github_ci_branch"{
+  description = "Github Repo Number ID"
+  type = string
+}
