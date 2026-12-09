@@ -90,31 +90,31 @@ variable "db_username" {
 #-----------------------------------
 variable "github_owner_id" {
   description = "github Repo Owener Number ID"
-  type = string
+  type        = string
 }
-variable "github_ci_repository_id"{
+variable "github_ci_repository_id" {
   description = "Github Repo Number ID"
-  type = string
+  type        = string
 }
-variable "github_owner"{
+variable "github_owner" {
   description = "깃소유주"
-  type = string
+  type        = string
 }
-variable "github_ci_repository"{
+variable "github_ci_repository" {
   description = "저장소명"
-  type = string
+  type        = string
 }
-variable "github_ci_branch"{
+variable "github_ci_branch" {
   description = "대상브랜치"
-  type = string
+  type        = string
 }
-variable "create_github_oidc_provider"{
+variable "create_github_oidc_provider" {
   description = "AWS 계정에서 github oidc provider 공급자를 생성할 지 여부. 이미 있으면 false 세팅"
-  type = bool
-  default = false
+  type        = bool
+  default     = false
 }
-variable "enable_github_actions_ci"{
-  description= "Github Actions OIDC, ECR Push Role 생성 사용여부"
-  type = bool
-  default = false
+variable "enable_github_actions_ci" {
+  description = "Github Actions OIDC, ECR Push Role 생성 사용여부"
+  type        = bool
+  default     = false
 }
