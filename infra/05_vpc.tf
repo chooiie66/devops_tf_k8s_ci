@@ -63,7 +63,9 @@ resource "aws_subnet" "db" {
 # nat gatway
 # ───────────────────────────
 resource "aws_eip" "nat" {
-  for_each = aws_subnet.public
+  #AZ 중 a 동만 설정 => 반복 1회 축소 (비용 절감, 빠른 인프라 구성, 실습용)
+  for_each = { for key, subnet in aws_subnet.public: key => subnet if key=="a" }
+  #for_each = aws_subnet.public
   domain   = "vpc"
   tags = {
     Name = "${local.cluster_name}-nat-eip-${upper(each.key)}"
@@ -71,7 +73,9 @@ resource "aws_eip" "nat" {
   depends_on = [aws_internet_gateway.public]
 }
 resource "aws_nat_gateway" "nat" {
-  for_each      = aws_subnet.public
+  #AZ 중 a 동만 설정 => 반복 1회 축소 (비용 절감, 빠른 인프라 구성, 실습용)
+  for_each = { for key, subnet in aws_subnet.public: key => subnet if key=="a" }
+  #for_each      = aws_subnet.public
   allocation_id = aws_eip.nat[each.key].id
   subnet_id     = each.value.id
   tags = {
@@ -109,7 +113,10 @@ resource "aws_route_table" "app" {
   # az별로 라우트테이블과 nat 연결
   route {
     cidr_block = "0.0.0.0/0"
-    gateway_id = aws_nat_gateway.nat[each.key].id
+    # a만 연결하도록 수정
+    # a동의 subnet, c동의 subnet 모두 a동의 nat에 연결
+    #gateway_id = aws_nat_gateway.nat[each.key].id
+    gateway_id = aws_nat_gateway.nat["a"].id
   }
 }
 resource "aws_route_table_association" "app" {
