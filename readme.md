@@ -189,10 +189,13 @@ press enter to open(https://github.com/login/device) in your browser ... < 엔�
 gh api repos/chooiie66/devops_tf_k8s_ci --jq "{owner_id: .owner.id, repository_id: .id, created_at: .created_at}"
 ```
 # 스크립트
-- 기본 인프라 구성, 최초 ECR 푸시 등 행위 초기 작업
+- 기본 인프라 구성, 최초 ECR 푸시 등 행위 초기 작업, 1회성(인프라가 변경되면 다시 진행)
 ```
-# project.bat deploy -> deploy-all.bat -> 01-infra-apply.bat -> 02-image-build-pusy.bat -> 03-secret-sync.bat ->
-# -> 04-k8s-deploy.bat
+# project.bat deploy -> deploy-all.bat -> 
+# -> 01-infra-apply.bat             # 인프라 구성
+# -> 02-image-build-pusy.bat        # 도커 이미지 생성 -> ecr 푸시
+# -> 03-secret-sync.bat             # 비번, 보안, secret 관리자 세팅 
+# -> 04-k8s-deploy.bat              # 쿠버네티스 구성 -> CD 저장소에 위치
 ./project.bat deploy
 
 chmod +x ./project.sh deploy
