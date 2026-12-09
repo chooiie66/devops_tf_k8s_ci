@@ -104,9 +104,12 @@ data "aws_iam_policy_document" "github_actions_ci" {
   count = var.enable_github_actions_ci ? 1 : 0
 
   statement {
+    # ECR 로그인 권한
     sid       = "ECRLogin"
     effect    = "Allow"
+    # ECR 중 로그인에 필요한 토큰을 획득  
     actions   = ["ecr:GetAuthorizationToken"]
+    # 관련 모든 권한 제한 x
     resources = ["*"]
   }
 
@@ -116,16 +119,19 @@ data "aws_iam_policy_document" "github_actions_ci" {
     effect = "Allow"
 
     actions = [
-      "ecr:BatchCheckLayerAvailability",  #
-      "ecr:BatchGetImage",                #
-      "ecr:CompleteLayerUpload",          #
-      "ecr:DescribeImages",               #
-      "ecr:GetDownloadUrlForLayer",       #
-      "ecr:InitiateLayerUpload",          #
-      "ecr:PutImage",                     #
-      "ecr:UploadLayerPart"               #
+      "ecr:BatchCheckLayerAvailability",  # 동일 이미지 있는지 체크
+      "ecr:BatchGetImage",                # 기존 이미지 조회
+      "ecr:CompleteLayerUpload",          # 이미지 업로드 완료
+      "ecr:DescribeImages",               # 등록된 이미지 태그 조회
+      "ecr:GetDownloadUrlForLayer",       # 이미지 다운로드 주소 조회
+      "ecr:InitiateLayerUpload",          # 이미지 업로드 시작
+      "ecr:PutImage",                     # 이미지 manifest, 태그 등록
+      "ecr:UploadLayerPart"               # 이미지를 쪼개서 부분단위로 업로드
     ]
+    # 아무거나 주느냐? 아님
 
+    # 특정 리소스만 부여. 위의 권한을 부여받는 이미지는 Web, Was 용으로만 제한
+    # 해당 저장소만 ok
     resources = [
       aws_ecr_repository.web.arn,
       aws_ecr_repository.was.arn
@@ -134,5 +140,12 @@ data "aws_iam_policy_document" "github_actions_ci" {
 }
 
 resource "aws_iam_role_policy" "github_actions_ci" {
-  
+  count = var.enable_github_actions_ci ? 1:0
+  # 고유한 이름이어야 함
+  name = "${local.cluster_name}-ecr-push-policy"
+  # role 연결
+  role = aws_iam_role.github_actions_ci[0].id
+  # 정책 연결
+  policy = data.aws_iam_policy_document.github_actions_ci[0].json
+  # 장애가 안생기도록 필요한 권한을 모두 부여한 role 완성
 }
