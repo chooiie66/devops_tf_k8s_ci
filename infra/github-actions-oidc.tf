@@ -44,6 +44,8 @@ output "github_actions_ci_subject" {
 
 resource "aws_iam_openid_connect_provider" "github_actions" {
   #세팅값에 의해서 설정 여부 동적 구성하게 세팅 -> 1회 발급 후 비발급되게 처리
+  # 변수 = 조건 ? 참일때 값 : 거짓일때 값
+  # 파이썬 : 변수 = (참일때 값) if 조건 else (거짓일때 값)
   count = var.enable_github_actions_ci && var.create_github_oidc_provider ? 1:0
   url = "https://token.actions.githubsuercontent.com"            #발급처 주소 
   client_id_list = ["sts.amazonaws.com"]
@@ -51,7 +53,86 @@ resource "aws_iam_openid_connect_provider" "github_actions" {
     Name = "${local.cluster_name}github-actions-oidc"
   }
 }
+# Role 구성을 위한 권한, 추가 사항들을 조회
+data "aws_iam_policy_document" "github_actions_ci_assume" {
+  count = var.enable_github_actions_ci ? 1 : 0
+
+  statement {
+    # 정책 구분 이름
+    sid     = "GitHubActionsAssumeRole"
+    # 허가
+    effect  = "Allow"
+    # IAM Role의 임시 자격 증명 발급 서비스명
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+    # 발급 기관은 AWS가 아니라 외부 기관 -> 신뢰
+
+    principals {
+      type        = "Federated"
+      identifiers = [local.github_actions_oidc_provider_arn]
+    }
+    # 조건 : 다른 서비스용 토큰 발급 거부
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+    # 조건 : 다른 저장소, 다른 브랜치 에게는 role 이용 X
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:sub"
+      values   = [local.github_actions_ci_subject]
+    }
+  }
+}
 
 #-------------------------------------------------
-#
-#-------------------------------------------------
+# Role 구성 (토큰 발생, ecr 접속, ecr 푸시, ... 추가 기능 존재함)
+#-------─────────────────────────
+resource "aws_iam_role" "github_actions_ci" {
+  # 매번 생성=> 변수값으로 컨트롤
+  count = var.enable_github_actions_ci ? 1 : 0
+  # 고유한 이름 
+  name  = "${local.cluster_name}-github-actions-ci-role" 
+  # 정책 연결(외부 기관 임시 인증 발급, 특정 저장소/브런치에 github_action 업무만 가능)
+  assume_role_policy = data.aws_iam_policy_document.github_actions_ci_assume[0].json
+  # 발급한 토큰의 유효시간
+  max_session_duration = 3600 # 1시간(설정)
+  depends_on = [ aws_iam_openid_connect_provider.github_actions ]
+}
+
+data "aws_iam_policy_document" "github_actions_ci" {
+  count = var.enable_github_actions_ci ? 1 : 0
+
+  statement {
+    sid       = "ECRLogin"
+    effect    = "Allow"
+    actions   = ["ecr:GetAuthorizationToken"]
+    resources = ["*"]
+  }
+
+  statement {
+    # ECR 이미지 푸시 권한
+    sid    = "PushApplicationImages"
+    effect = "Allow"
+
+    actions = [
+      "ecr:BatchCheckLayerAvailability",  #
+      "ecr:BatchGetImage",                #
+      "ecr:CompleteLayerUpload",          #
+      "ecr:DescribeImages",               #
+      "ecr:GetDownloadUrlForLayer",       #
+      "ecr:InitiateLayerUpload",          #
+      "ecr:PutImage",                     #
+      "ecr:UploadLayerPart"               #
+    ]
+
+    resources = [
+      aws_ecr_repository.web.arn,
+      aws_ecr_repository.was.arn
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "github_actions_ci" {
+  
+}
