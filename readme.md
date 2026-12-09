@@ -136,3 +136,75 @@
         - 정리
             - 로컬 PC(개발 PC) : IAM access key 사용
             - Github Action : OIDC 사용 
+- workflow
+```
+    Github Actions
+        |
+        |       <- OIDC Token 발급
+        |
+    Github OIDC Provider
+        |
+        |       <- sts:AssumeRoleWithWebIdentity
+        |
+    Github Actions CI IAM Role
+        |
+        |       <- ECR Push 권한 획득 (접근 성공)
+        |       
+    WEB ECR/WAS ECR Push
+```
+
+- 인프라 구성 추가 (OIDC) 
+```
+L infra
+    L github-actions-oidc.tf
+```
+
+# 인프라 구성 실행
+```
+terraform -chdir=./infra init
+terraform -chdir=./infra fmt
+terraform -chdir=./infra validate
+terraform -chdir=./infra plan
+```
+
+- git 관련 id 조회
+```
+# 설치
+## 윈도우
+winget install --id Github.cli
+# 맥
+gh    brew install ```
+# 로그인
+gh auth login
+---
+Github.com
+Login with a web browser
+HTTPS
+Authentication Git with your Github Credentials? Y/n : y
+One-time Code (F29F-90C1) copied to cilpboard
+press enter to open(https://github.com/login/device) in your browser ... < 엔터
+브라우저 가동 -> F29F-90C1 복사해서 입력 -> 엔터(동의) -> 이메일 인증코드 -> 이메일 복사 -> 입력
+
+# 최종 조회
+gh api repos/chooiie66/devops_tf_k8s_ci --jq "{owner_id: .owner.id, repository_id: .id, created_at: .created_at}"
+```
+
+# CI/CD 동작 Flow
+- devops_tf_k8s_ci의 apps의 web/was 수정/추가 개발 진행
+- devops_tf_k8s_ci 에서 push/pr
+- github action 작동
+    - ci 서버에서 일련의 job 처리
+    - 단위 테스트, 검사 일반적인 작업
+    - 이미지 생성 (태그값 업데이트)
+    - oidc 인증을 발급 받아서 -> ecr 로그인             oidc 인증을 위한 추가 terrfaorm 작업도 해야하고.
+    - ecr에 새로만든 이미지 push
+    - ecr에 업로드가 완료되었는지 체크
+    - devops_tf_k8s_cd 저장소 (github)의 특정 파일 kustomization.yaml 정보 수정(업데이트)
+    - 완료
+- cd
+    - Argo CD가 특정 주기로 특정 파일(kustomization.yaml)을 모니터링.
+    - 변화가 감지 확인
+        - ecr 이미지를 기반으로 쿠버네티스의 pod를 순차 교체함. (배포)
+        - 완료
+- 사용자 > 새로고침 > 업데이트 사항 확인할 수 있음.
+    - 무중단 업데이트 성립
