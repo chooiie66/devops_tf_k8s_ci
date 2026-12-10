@@ -288,3 +288,18 @@ setup-ci.bat chooiie66/devops_tf_k8s_ci --auto-approve
         ```
     - 'add secret' 
 5. devops_tf_k8s_cd에서 git action 구성 (.github/workflows/validate.yml)
+
+6. CI push 완료 후
+```
+    # ci에서는
+    git rev-parse HEAD
+    -----
+    9844d080d2c573474acaa3bdc6a00072496afb70
+```
+
+- CD에서는 /k8s/overlay/dev/kustomization.yaml
+``` 
+    newTag : k8s-auto
+    ->
+    newTag : 9844d080d2c5
+```
