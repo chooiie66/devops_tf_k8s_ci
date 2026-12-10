@@ -243,4 +243,14 @@ aws iam list-open-id-connect-providers
     ]
 ```
 3. devops_tf_k8s_ci에서 git action 조정 (.github/workflows/ci.yml)
+- fmt 조정
+```
+terraform -chdir=infra fmt -recursive
+```
+- CI 정보 세팅
+```
+setup-ci.bat [OWNER/REPO] [--auto-approve]
+setup-ci.bat chooiie66/devops_tf_k8s_ci --auto-approve
+./setup-ci.bat chooiie66/devops_tf_k8s_ci --auto-approve
+```
 4. devops_tf_k8s_cd에서 git action 구성 (.github/workflows/validate.yml)
