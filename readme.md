@@ -303,3 +303,27 @@ setup-ci.bat chooiie66/devops_tf_k8s_ci --auto-approve
     ->
     newTag : 9844d080d2c5
 ```
+7. 중간점검
+- pod 확인
+```
+    # 특정 네임스페이스 안에 존재하는 pod 조회
+    kubectl get pods -n ai-cp2-07
+    ---
+    NAME                   READY   STATUS    RESTARTS   AGE
+    was-64bbfd68dd-gvbgv   1/1     Running   0          4h20m
+    web-6ff759956c-ls77d   1/1     Running   0          4h1m
+```
+- Ingress, ALB 주소 획득
+```
+    kubectl get ingress -n ai-cp2-07
+    ---
+    NAME         CLASS   HOSTS   ADDRESS                                                                     PORTS   AGE
+    public-alb   alb     *       k8s-aicp207-publical-7142a77374-13601945.ap-southeast-2.elb.amazonaws.com   80      4  
+```
+- 접속
+```
+    http://k8s-aicp207-publical-7142a77374-13601945.ap-southeast-2.elb.amazonaws.com   
+    ---
+    ECR 이미지는 현재 => Mode v7
+    현재 접속한 페이지 화면 => Mode v1 => 최신 이미지가 pod로 교체되지 않았다! => Argo cd 설치 => 배포 완성 (Gitops)
+```
