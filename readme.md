@@ -221,3 +221,15 @@ chmod +x ./project.sh deploy
         - 완료
 - 사용자 > 새로고침 > 업데이트 사항 확인할 수 있음.
     - 무중단 업데이트 성립
+
+# OIDC 관련 공급자 반복 발급시(트레뷸 슈팅)
+
+# 최종 연동 절차
+1. 인프라 구성, 이미지 배포. rds 비번 처리, 쿠버네티스 구성
+```
+    # devops_tf_k8s_ci에서 아래 명령어 진행
+    project.bat deploy
+    
+```
+2. devops_tf_k8s_ci에서 git action 조정 (.github/workflows/ci.yml)
+3. devops_tf_k8s_cd에서 git action 구성 (.github/workflows/validate.yml)
