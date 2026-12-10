@@ -231,5 +231,10 @@ chmod +x ./project.sh deploy
     project.bat deploy
     
 ```
-2. devops_tf_k8s_ci에서 git action 조정 (.github/workflows/ci.yml)
-3. devops_tf_k8s_cd에서 git action 구성 (.github/workflows/validate.yml)
+2. OIDC 발급 여부 체크
+```
+#  공급자 정보 확인
+aws iam list-open-id-connect-providers
+```
+3. devops_tf_k8s_ci에서 git action 조정 (.github/workflows/ci.yml)
+4. devops_tf_k8s_cd에서 git action 구성 (.github/workflows/validate.yml)
