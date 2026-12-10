@@ -256,5 +256,35 @@ setup-ci.bat chooiie66/devops_tf_k8s_ci --auto-approve
 4. ci.yml에 등장하는 CD 쪽 액세스 관련 정보 세팅
 - vars.CD_REPOSITORY
     - https://github.com/chooiie66/devops_tf_k8s_ci/settings/variables/actions
+    - variables > `new repository variable` 클릭
+    - 입력
+        ```
+        CD_REPOSITORY
+        ----
+        chooiie66/devops_tf_k8s_cd
+        ```
+        `add variable`
+
 - secrets.CD_REPOSITORY_TOKEN
+    - 토큰 발급
+    ```
+        Githug 프로필
+        L Settings
+            L Developer settings
+                L Personal access tokens
+                    L Fine-grained tokens
+                        L Generate new token
+    ```
+        - 제목, 설명, repo 지정, 만료시간
+        - Permission : contents(read and write), meta data (read-only)
+    - https://github.com/chooiie66/devops_tf_k8s_ci/settings/variables/actions
+    - Secrets > `New repository secrets`
+    - 입력
+        ```
+        CD_REPOSITORY_TOKEN
+        ----
+        github_pat_....
+        
+        ```
+    - 'add secret' 
 5. devops_tf_k8s_cd에서 git action 구성 (.github/workflows/validate.yml)
