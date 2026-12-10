@@ -327,3 +327,49 @@ setup-ci.bat chooiie66/devops_tf_k8s_ci --auto-approve
     ECR 이미지는 현재 => Mode v7
     현재 접속한 페이지 화면 => Mode v1 => 최신 이미지가 pod로 교체되지 않았다! => Argo cd 설치 => 배포 완성 (Gitops)
 ```
+8. devops_tf_k8s_cd 에서 ArgoCD 설치
+    - 설치
+```
+    # cmd
+    scripts\bootstrap-cd.bat
+    사용법: bootstrap-cd.bat GitHub_ID\tf-k8s-cd [tf-k8s-ci\infra 경로]
+    ---
+    .\scripts\bootstrap-cd.bat chooiie66/devops_tf_k8s_cd
+```
+- pod 확인
+```
+    kubectl get pods -n argocd
+    --------
+    NAME                                               READY   STATUS    RESTARTS   AGE
+    argocd-application-controller-0                    1/1     Running   0          5m36s
+    argocd-applicationset-controller-8d6865b7f-nbsdf   1/1     Running   0          5m38s
+    argocd-dex-server-74bbf47cf6-crdww                 1/1     Running   0          5m38s
+    argocd-notifications-controller-84798f79-lqfqp     1/1     Running   0          5m37s
+    argocd-redis-79db4b8976-rnxtg                      1/1     Running   0          5m37s
+    argocd-repo-server-5fcf7766cd-2tf7x                1/1     Running   0          5m37s
+    argocd-server-978b68fb7-wdbwm                      1/1     Running   0          5m37s
+```
+- argoCD 대시보드 구동 -> devops_tf_k8s_cd에 접근할 수 있는 저장소 owner의 token 등록.
+    - 대시보드 구동
+    ```
+    # 윈 
+    scripts\open-argocd.bat
+    # 멕
+    ./scripts/open-argocd.sh
+    ```
+    - 서비스 가동 -> 브라우저 자동 접속 -> http라서 차단 -> 고급 -> localhost 접속
+    - 로그인
+    ```
+        Argo CD URL      : https://localhost:8080
+        Argo CD Username : admin
+        Argo CD Password : 5BwHtCCvWo9U0CpB
+    ```
+    - 토큰 등록
+        - 메뉴 이동 
+        ```
+        Settings
+        L Repositories
+            L CONNECT REPO
+        ```
+        - via Http/https 선택
+        
