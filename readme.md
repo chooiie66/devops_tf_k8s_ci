@@ -253,4 +253,8 @@ setup-ci.bat [OWNER/REPO] [--auto-approve]
 setup-ci.bat chooiie66/devops_tf_k8s_ci --auto-approve
 ./setup-ci.bat chooiie66/devops_tf_k8s_ci --auto-approve
 ```
-4. devops_tf_k8s_cd에서 git action 구성 (.github/workflows/validate.yml)
+4. ci.yml에 등장하는 CD 쪽 액세스 관련 정보 세팅
+- vars.CD_REPOSITORY
+    - https://github.com/chooiie66/devops_tf_k8s_ci/settings/variables/actions
+- secrets.CD_REPOSITORY_TOKEN
+5. devops_tf_k8s_cd에서 git action 구성 (.github/workflows/validate.yml)
